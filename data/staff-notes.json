@@ -83,6 +83,21 @@
         "note": "B5",
         "midi": 83,
         "position": "上加二间"
+      },
+      {
+        "note": "C6",
+        "midi": 84,
+        "position": "上加二线"
+      },
+      {
+        "note": "D6",
+        "midi": 86,
+        "position": "上加三间"
+      },
+      {
+        "note": "E6",
+        "midi": 88,
+        "position": "上加三线"
       }
     ],
     "bass": [
