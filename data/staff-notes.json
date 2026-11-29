@@ -1,0 +1,166 @@
+{
+  "middle_c": "C4",
+  "middle_c_midi": 60,
+  "position_convention": "线间自下而上；紧邻谱外的间为上加一间或下加一间",
+  "clefs": {
+    "treble": [
+      {
+        "note": "A3",
+        "midi": 57,
+        "position": "下加二线"
+      },
+      {
+        "note": "B3",
+        "midi": 59,
+        "position": "下加二间"
+      },
+      {
+        "note": "C4",
+        "midi": 60,
+        "position": "下加一线"
+      },
+      {
+        "note": "D4",
+        "midi": 62,
+        "position": "下加一间"
+      },
+      {
+        "note": "E4",
+        "midi": 64,
+        "position": "第一线"
+      },
+      {
+        "note": "F4",
+        "midi": 65,
+        "position": "第一间"
+      },
+      {
+        "note": "G4",
+        "midi": 67,
+        "position": "第二线"
+      },
+      {
+        "note": "A4",
+        "midi": 69,
+        "position": "第二间"
+      },
+      {
+        "note": "B4",
+        "midi": 71,
+        "position": "第三线"
+      },
+      {
+        "note": "C5",
+        "midi": 72,
+        "position": "第三间"
+      },
+      {
+        "note": "D5",
+        "midi": 74,
+        "position": "第四线"
+      },
+      {
+        "note": "E5",
+        "midi": 76,
+        "position": "第四间"
+      },
+      {
+        "note": "F5",
+        "midi": 77,
+        "position": "第五线"
+      },
+      {
+        "note": "G5",
+        "midi": 79,
+        "position": "上加一间"
+      },
+      {
+        "note": "A5",
+        "midi": 81,
+        "position": "上加一线"
+      },
+      {
+        "note": "B5",
+        "midi": 83,
+        "position": "上加二间"
+      }
+    ],
+    "bass": [
+      {
+        "note": "E2",
+        "midi": 40,
+        "position": "下加一线"
+      },
+      {
+        "note": "F2",
+        "midi": 41,
+        "position": "下加一间"
+      },
+      {
+        "note": "G2",
+        "midi": 43,
+        "position": "第一线"
+      },
+      {
+        "note": "A2",
+        "midi": 45,
+        "position": "第一间"
+      },
+      {
+        "note": "B2",
+        "midi": 47,
+        "position": "第二线"
+      },
+      {
+        "note": "C3",
+        "midi": 48,
+        "position": "第二间"
+      },
+      {
+        "note": "D3",
+        "midi": 50,
+        "position": "第三线"
+      },
+      {
+        "note": "E3",
+        "midi": 52,
+        "position": "第三间"
+      },
+      {
+        "note": "F3",
+        "midi": 53,
+        "position": "第四线"
+      },
+      {
+        "note": "G3",
+        "midi": 55,
+        "position": "第四间"
+      },
+      {
+        "note": "A3",
+        "midi": 57,
+        "position": "第五线"
+      },
+      {
+        "note": "B3",
+        "midi": 59,
+        "position": "上加一间"
+      },
+      {
+        "note": "C4",
+        "midi": 60,
+        "position": "上加一线"
+      },
+      {
+        "note": "D4",
+        "midi": 62,
+        "position": "上加二间"
+      },
+      {
+        "note": "E4",
+        "midi": 64,
+        "position": "上加二线"
+      }
+    ]
+  }
+}
