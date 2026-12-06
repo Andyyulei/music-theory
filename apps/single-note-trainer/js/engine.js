@@ -288,6 +288,10 @@ export class PracticeSession {
     this.question = null;
     this.selected = null;
     this.feedback = null;
+    this.correctSubmissions = 0;
+    this.wrongSubmissions = 0;
+    this.retryUsed = false;
+    this.retryAvailable = false;
   }
 
   start(durationSeconds, enabledClefs) {
@@ -303,6 +307,10 @@ export class PracticeSession {
     this.durationSeconds = durationSeconds;
     this.deadline = this.now() + durationSeconds * 1000;
     this.expired = false;
+    this.correctSubmissions = 0;
+    this.wrongSubmissions = 0;
+    this.retryUsed = false;
+    this.retryAvailable = false;
     this.question = createQuestion(this.notesByClef, this.enabledClefs, this.rng);
     this.phase = "answering";
     return this.view();
@@ -339,12 +347,27 @@ export class PracticeSession {
   submit() {
     this.refresh();
     if (this.phase !== "answering" || !this.selected) return false;
+    const correct = this.selected.note === this.question.note.note;
+    if (correct) this.correctSubmissions += 1;
+    else this.wrongSubmissions += 1;
     this.feedback = {
-      correct: this.selected.note === this.question.note.note,
+      correct,
       selected: this.selected,
       correctNote: this.question.note,
     };
+    this.retryAvailable = !correct && !this.retryUsed;
     this.phase = "feedback";
+    return true;
+  }
+
+  retry() {
+    this.refresh();
+    if (this.phase !== "feedback" || !this.retryAvailable || this.feedback.correct) return false;
+    this.retryAvailable = false;
+    this.retryUsed = true;
+    this.feedback = null;
+    this.selected = null;
+    this.phase = "answering";
     return true;
   }
 
@@ -358,6 +381,8 @@ export class PracticeSession {
     this.question = createQuestion(this.notesByClef, this.enabledClefs, this.rng);
     this.selected = null;
     this.feedback = null;
+    this.retryUsed = false;
+    this.retryAvailable = false;
     this.phase = "answering";
     return true;
   }
@@ -380,6 +405,10 @@ export class PracticeSession {
       question: this.question,
       selected: this.selected,
       feedback: this.feedback,
+      correctSubmissions: this.correctSubmissions,
+      wrongSubmissions: this.wrongSubmissions,
+      retryAvailable: this.retryAvailable,
+      retryUsed: this.retryUsed,
     };
   }
 }

@@ -197,6 +197,10 @@ test("session allows changing an answer before a single submit and manual next",
   const originalQuestion = session.view().question;
   assert.equal(session.submit(), false);
   assert.equal(session.view().phase, "answering");
+  assert.deepEqual(
+    [session.view().correctSubmissions, session.view().wrongSubmissions],
+    [0, 0],
+  );
   const firstChoice = originalQuestion.direction === "staff-to-name"
     ? originalQuestion.choices[0].note
     : notesByClef[originalQuestion.clef][0].note;
@@ -209,11 +213,107 @@ test("session allows changing an answer before a single submit and manual next",
   assert.equal(feedback.feedback.correct, true);
   assert.equal(session.choose(firstChoice), false);
   assert.equal(session.submit(), false);
+  assert.deepEqual(
+    [session.view().correctSubmissions, session.view().wrongSubmissions],
+    [1, 0],
+  );
   assert.equal(session.view().question, originalQuestion);
   assert.equal(session.next(), true);
   assert.equal(session.view().phase, "answering");
   assert.notEqual(session.view().question, originalQuestion);
   assert.equal(session.view().selected, null);
+});
+
+test("an incorrect submission can retry the same item once and every submission counts", () => {
+  const session = new PracticeSession({ notesByClef, rng: seededRandom(77), now: () => 1000 });
+  session.start(300, clefsForScope("all"));
+  const question = session.view().question;
+  const wrongNote = question.direction === "staff-to-name"
+    ? question.choices.find((row) => row.note !== question.note.note).note
+    : notesByClef[question.clef].find((row) => row.note !== question.note.note).note;
+
+  assert.equal(session.choose(wrongNote), true);
+  assert.equal(session.submit(), true);
+  assert.deepEqual(
+    [session.view().correctSubmissions, session.view().wrongSubmissions],
+    [0, 1],
+  );
+  assert.equal(session.view().retryAvailable, true);
+  assert.equal(session.retry(), true);
+  assert.equal(session.view().phase, "answering");
+  assert.equal(session.view().question, question);
+  assert.equal(session.view().selected, null);
+  assert.equal(session.view().feedback, null);
+  assert.equal(session.view().retryAvailable, false);
+
+  assert.equal(session.choose(question.note.note), true);
+  assert.equal(session.submit(), true);
+  assert.equal(session.view().feedback.correct, true);
+  assert.equal(session.view().retryAvailable, false);
+  assert.deepEqual(
+    [session.view().correctSubmissions, session.view().wrongSubmissions],
+    [1, 1],
+  );
+  assert.equal(session.retry(), false);
+  assert.equal(session.next(), true);
+  assert.notEqual(session.view().question, question);
+  assert.deepEqual(
+    [session.view().correctSubmissions, session.view().wrongSubmissions],
+    [1, 1],
+  );
+  assert.equal(session.view().retryUsed, false);
+});
+
+test("a second incorrect submission does not offer another retry", () => {
+  const session = new PracticeSession({ notesByClef, rng: seededRandom(78), now: () => 1000 });
+  session.start(300, clefsForScope("treble"));
+  const question = session.view().question;
+  const wrongNote = question.direction === "staff-to-name"
+    ? question.choices.find((row) => row.note !== question.note.note).note
+    : notesByClef.treble.find((row) => row.note !== question.note.note).note;
+
+  session.choose(wrongNote);
+  session.submit();
+  assert.equal(session.retry(), true);
+  session.choose(wrongNote);
+  session.submit();
+  assert.deepEqual(
+    [session.view().correctSubmissions, session.view().wrongSubmissions],
+    [0, 2],
+  );
+  assert.equal(session.view().retryAvailable, false);
+  assert.equal(session.retry(), false);
+});
+
+test("time expiry during wrong feedback still permits its one retry before manual end", () => {
+  let now = 0;
+  const session = new PracticeSession({ notesByClef, rng: seededRandom(79), now: () => now });
+  session.start(2, clefsForScope("bass"));
+  const question = session.view().question;
+  const wrongNote = question.direction === "staff-to-name"
+    ? question.choices.find((row) => row.note !== question.note.note).note
+    : notesByClef.bass.find((row) => row.note !== question.note.note).note;
+
+  session.choose(wrongNote);
+  session.submit();
+  now = 2000;
+  assert.equal(session.view().expired, true);
+  assert.equal(session.view().retryAvailable, true);
+  assert.equal(session.retry(), true);
+  session.choose(question.note.note);
+  session.submit();
+  assert.equal(session.view().phase, "feedback");
+  assert.deepEqual(
+    [session.view().correctSubmissions, session.view().wrongSubmissions],
+    [1, 1],
+  );
+  assert.equal(session.next(), true);
+  assert.equal(session.view().phase, "ended");
+  assert.equal(session.view().question, question);
+  assert.deepEqual(
+    [session.view().correctSubmissions, session.view().wrongSubmissions],
+    [1, 1],
+  );
 });
 
 test("time expiration preserves an unanswered item, then its feedback, until manual end", () => {
