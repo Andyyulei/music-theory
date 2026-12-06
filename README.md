@@ -10,6 +10,12 @@
 
 完整中文讨论的独立 HTML 重建版，包含 SVG 图解与乐谱、题量计算器、翻卡和两年训练时间线。[HTML 源文件](docs/music-foundation-training.html) 也可下载后离线使用。
 
+## 开发计划
+
+[单音双向识谱训练：第一版开发说明与三种 UI](docs/single-note-trainer-v1-spec.md) · [开发待办](TODO.md)
+
+需求已确认，应用等待开发；详细规则与验收标准见开发说明。
+
 ## 仓库结构
 
 - `index.html`：网站首页，连接学习计划、文档、训练工具和资产。
