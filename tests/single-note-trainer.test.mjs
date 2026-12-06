@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import {
-  CLEF_IDS, GEOMETRY, PracticeSession, clefsForScope, createQuestion, diatonicIndex,
+  CLEF_IDS, GEOMETRY, PracticeSession, clefsForScope, createEnterGate, createQuestion, diatonicIndex,
   makeChoices, makeDistractors, midiForNote, positionForStep, snapStaffPoint,
   validateStaffData, yForStep,
 } from "../apps/single-note-trainer/js/engine.js";
@@ -40,6 +40,21 @@ function sequenceRandom(prefix, fallback = 0.37) {
     return value;
   };
 }
+
+test("one held Enter key press can cause only one state transition", () => {
+  const gate = createEnterGate();
+  const enter = (repeat = false) => gate.keydown({
+    key: "Enter", isComposing: false, repeat,
+  });
+  assert.equal(enter(), true);
+  assert.equal(enter(true), false);
+  assert.equal(enter(), false);
+  gate.keyup({ key: "Enter" });
+  assert.equal(enter(), true);
+  gate.keyup({ key: "Space" });
+  assert.equal(enter(true), false);
+  assert.equal(gate.keydown({ key: "Enter", isComposing: true, repeat: false }), false);
+});
 
 test("JSON has 42 consecutive positions and independently checked musical anchors", () => {
   assert.equal(rawData.middle_c, "C4");

@@ -3,6 +3,7 @@ import {
   DIRECTION_LABELS,
   PracticeSession,
   clefsForScope,
+  createEnterGate,
   loadStaffData,
   snapStaffPoint,
 } from "./engine.js";
@@ -24,7 +25,7 @@ let timerId = null;
 let renderedExpired = false;
 let loadError = null;
 let previewStep = null;
-let enterHeld = false;
+const enterGate = createEnterGate();
 let primaryClickLockedUntil = 0;
 
 function escapeHtml(value) {
@@ -383,8 +384,7 @@ function installEvents() {
     const view = session.view();
     if (view.phase !== "answering" && view.phase !== "feedback") return;
     event.preventDefault();
-    if (event.repeat || enterHeld) return;
-    enterHeld = true;
+    if (!enterGate.keydown(event)) return;
     if (view.phase === "answering") {
       session.submit();
       renderLive();
@@ -395,7 +395,7 @@ function installEvents() {
     }
   });
   window.addEventListener("keyup", function (event) {
-    if (event.key === "Enter") enterHeld = false;
+    enterGate.keyup(event);
   });
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden && session && session.view().phase !== "ended") {

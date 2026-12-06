@@ -8,6 +8,20 @@ export const DIRECTION_LABELS = Object.freeze({
   "name-to-staff": "看音名点谱面",
 });
 
+export function createEnterGate() {
+  let held = false;
+  return Object.freeze({
+    keydown(event) {
+      if (event.key !== "Enter" || event.isComposing || event.repeat || held) return false;
+      held = true;
+      return true;
+    },
+    keyup(event) {
+      if (event.key === "Enter") held = false;
+    },
+  });
+}
+
 const LETTERS = "CDEFGAB";
 const SEMITONES = Object.freeze({ C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 });
 const FIRST_LINE_INDEX = Object.freeze({ treble: 30, bass: 18 });
