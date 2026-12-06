@@ -1,0 +1,9 @@
+{
+  "name": "music-theory",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "validate:data": "python3 scripts/generate_staff_notes.py"
+  }
+}
