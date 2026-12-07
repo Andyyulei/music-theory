@@ -303,12 +303,7 @@ button:focus-visible, a:focus-visible, input:focus-visible + .radio-dot {
   vector-effect: non-scaling-stroke;
 }
 .score-ledger { stroke-width: 1.45; }
-.score-clef {
-  fill: #33483a;
-  font-family: "Apple Symbols", "Bravura", "Segoe UI Symbol", "Noto Music", serif;
-  font-size: 126px;
-  font-weight: 400;
-}
+.score-clef { color: #33483a; }
 .score-hit-zone { fill: transparent; pointer-events: none; }
 .score-notehead { fill: #fffef9; stroke: #23382d; stroke-width: 2.2; vector-effect: non-scaling-stroke; }
 .score-note--question .score-notehead { fill: #2f3f35; stroke: #263d33; }

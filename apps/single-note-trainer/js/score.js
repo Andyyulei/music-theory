@@ -1,5 +1,24 @@
 import { GEOMETRY, yForStep } from "./engine.js";
 
+// The source staff in docs/music-foundation-training.html starts at (17, 50).
+const STAFF_LEFT = 122;
+const CLEF_ART = {
+  treble: '<g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">'
+    + '<path d="M39 103 C55 103 47 84 44 71 L39 40 C37 28 49 23 49 38 C49 51 29 60 28 75 C26 91 51 95 54 80 C57 65 36 62 35 76 C34 82 40 86 44 83"/>'
+    + '<path d="M40 99 C32 95 31 106 38 107"/></g>',
+  bass: '<g fill="currentColor">'
+    + '<path d="M29 60 C29 46 52 46 50 61 C48 73 38 80 28 84 C40 77 43 68 43 59 C43 51 34 51 32 58 C38 55 40 63 35 65 C31 67 27 64 29 60Z"/>'
+    + '<circle cx="57" cy="55" r="2.3"/><circle cx="57" cy="65" r="2.3"/></g>',
+};
+
+function clefMarkup(clef) {
+  const scale = GEOMETRY.halfStep * 2 / 10;
+  const top = yForStep(8) - 50 * scale;
+  const left = STAFF_LEFT - 17 * scale;
+  return '<g class="score-clef" aria-hidden="true" transform="translate(' + left + ' ' + top
+    + ') scale(' + scale + ')">' + CLEF_ART[clef] + '</g>';
+}
+
 const ESCAPE_MAP = Object.freeze({
   "&": "&amp;",
   "<": "&lt;",
@@ -65,8 +84,6 @@ export function scoreSvgMarkup(options) {
   const feedback = options.feedback;
   const previewStep = options.previewStep;
   const clefName = clef === "treble" ? "高音谱号" : "低音谱号";
-  const clefAnchorStep = clef === "treble" ? 2 : 6;
-  const clefAnchorY = yForStep(clefAnchorStep);
   let accessible = "五线谱练习谱面，" + clefName;
   const marks = [];
   const ledger = [];
@@ -96,9 +113,8 @@ export function scoreSvgMarkup(options) {
 
   const staffLines = [0, 2, 4, 6, 8].map(function (step) {
     const y = yForStep(step);
-    return '<line x1="174" x2="650" y1="' + y + '" y2="' + y + '" class="score-staff-line" />';
+    return '<line x1="' + STAFF_LEFT + '" x2="650" y1="' + y + '" y2="' + y + '" class="score-staff-line" />';
   }).join("");
-  const key = clef === "treble" ? "𝄞" : "𝄢";
   const hitTop = yForStep(GEOMETRY.maximumStep) - GEOMETRY.halfStep / 2;
   const hitBottom = yForStep(GEOMETRY.minimumStep) + GEOMETRY.halfStep / 2;
   const canPlaceNote = phase === "answering" && direction === "name-to-staff";
@@ -108,9 +124,7 @@ export function scoreSvgMarkup(options) {
     + '" xmlns="http://www.w3.org/2000/svg">'
     + '<rect x="0" y="0" width="760" height="400" fill="transparent" />'
     + staffLines
-    + '<text x="150" y="' + clefAnchorY + '" dominant-baseline="central"'
-    + ' data-clef-anchor-step="' + clefAnchorStep + '" class="score-clef" aria-hidden="true">'
-    + key + "</text>"
+    + clefMarkup(clef)
     + '<rect x="' + GEOMETRY.clickMinX + '" y="' + hitTop + '" width="'
     + (GEOMETRY.clickMaxX - GEOMETRY.clickMinX) + '" height="' + (hitBottom - hitTop)
     + '" class="score-hit-zone" data-score-hit aria-hidden="true" />'

@@ -188,7 +188,7 @@ test("the same stave transform handles all positions, resize, bounds, and upward
   assert.equal(snapStaffPoint(0, 0, { left: 0, top: 0, width: 0, height: 400 }), null);
 });
 
-test("clef glyphs anchor to the defining staff line in the shared SVG coordinate system", () => {
+test("document clef paths and bass dots align with the trainer staff lines", async () => {
   const common = {
     phase: "answering",
     direction: "name-to-staff",
@@ -199,8 +199,22 @@ test("clef glyphs anchor to the defining staff line in the shared SVG coordinate
   };
   const treble = scoreSvgMarkup({ ...common, clef: "treble" });
   const bass = scoreSvgMarkup({ ...common, clef: "bass" });
-  assert.match(treble, /<text x="150" y="236" dominant-baseline="central" data-clef-anchor-step="2"/);
-  assert.match(bass, /<text x="150" y="188" dominant-baseline="central" data-clef-anchor-step="6"/);
+  const article = await readFile(new URL("../docs/music-foundation-training.html", import.meta.url), "utf8");
+  for (const svg of [treble, bass]) {
+    const group = svg.match(/class="score-clef"[^>]+transform="translate\(([\d.]+) ([\d.]+)\) scale\(([\d.]+)\)">(<g .*?<\/g>)/);
+    assert.ok(group);
+    const [, left, offset, scale, art] = group;
+    assert.ok(article.includes(art), "reuse the reference clef artwork");
+    assert.equal(Number(left) + 17 * Number(scale), Number(svg.match(/<line x1="(\d+)"/)[1]));
+    const scaledY = (y) => Number(offset) + y * Number(scale);
+    for (const [index, y] of [50, 60, 70, 80, 90].entries()) {
+      assert.equal(scaledY(y), yForStep(8 - index * 2));
+    }
+    if (svg === bass) {
+      const dots = [...art.matchAll(/<circle [^>]*cy="(\d+)"/g)].map((dot) => scaledY(Number(dot[1])));
+      assert.deepEqual(dots, [yForStep(7), yForStep(5)]);
+    }
+  }
 });
 
 test("session allows changing an answer before a single submit and manual next", () => {
