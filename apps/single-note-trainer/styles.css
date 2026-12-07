@@ -334,6 +334,7 @@ button:focus-visible, a:focus-visible, input:focus-visible + .radio-dot {
 .question-prompt > p:last-child { margin: 7px 0 0; color: var(--muted); font-size: 11px; line-height: 1.7; }
 .target-heading { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .target-note { color: var(--green); font-family: Georgia, serif; font-size: 1.25em; font-weight: 600; }
+.point-prompt--score { display: none; }
 .answer-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin: 22px 0 0; }
 .answer-choice {
   min-height: 57px;
@@ -547,6 +548,9 @@ button:focus-visible, a:focus-visible, input:focus-visible + .radio-dot {
   .session-body--stage .score-panel { min-height: 270px; padding: 13px; }
   .session-body--stage .score-paper { flex: none; }
   .session-body--stage .score-svg { max-height: none; }
+  .point-prompt--task { display: none; }
+  .point-prompt--score { display: block; margin-top: 12px; }
+  .point-prompt--score > p { display: none; }
   .score-paper {
     position: relative;
     aspect-ratio: 760 / 560;

@@ -127,6 +127,13 @@ function noteNameForStep(clef, step) {
   return notesByClef[clef].find(function (row) { return row.step === step; }) || null;
 }
 
+function pointPromptMarkup(question, placement) {
+  return '<div class="question-prompt point-prompt--' + placement + '"><p class="eyebrow">'
+    + DIRECTION_LABELS[question.direction] + '</p><h1 class="target-heading">请找到 '
+    + '<strong class="target-note">' + escapeHtml(question.note.note)
+    + "</strong></h1><p>在本谱号的范围内点击一个位置。</p></div>";
+}
+
 function renderScorePanel(view) {
   const question = view.question;
   const touchPointer = typeof window.matchMedia === "function"
@@ -145,6 +152,7 @@ function renderScorePanel(view) {
     + '<div class="score-heading"><div><p class="eyebrow">当前谱号</p><h2>'
     + CLEF_LABELS[question.clef] + "</h2></div><span class=\"clef-name\">"
     + (question.clef === "treble" ? "TREBLE" : "BASS") + "</span></div>"
+    + (question.direction === "name-to-staff" ? pointPromptMarkup(question, "score") : "")
     + '<div class="score-paper" data-score-container>' + svg + "</div>"
     + '<p class="score-caption">' + (view.phase === "feedback"
       ? "对照谱面位置与完整音名。"
@@ -200,9 +208,7 @@ function renderTaskPanel(view) {
     task = '<div class="question-prompt"><p class="eyebrow">' + directionTitle + "</p>"
       + "<h1>这是什么音？</h1><p>选择一个包含八度编号的完整音名。</p></div>";
   } else {
-    task = '<div class="question-prompt"><p class="eyebrow">' + directionTitle + "</p>"
-      + '<h1 class="target-heading">请找到 <strong class="target-note">'
-      + escapeHtml(question.note.note) + "</strong></h1><p>在本谱号的范围内点击一个位置。</p></div>";
+    task = pointPromptMarkup(question, "task");
   }
   let response = "";
   if (question.direction === "staff-to-name") {
