@@ -65,6 +65,8 @@ export function scoreSvgMarkup(options) {
   const feedback = options.feedback;
   const previewStep = options.previewStep;
   const clefName = clef === "treble" ? "高音谱号" : "低音谱号";
+  const clefAnchorStep = clef === "treble" ? 2 : 6;
+  const clefAnchorY = yForStep(clefAnchorStep);
   let accessible = "五线谱练习谱面，" + clefName;
   const marks = [];
   const ledger = [];
@@ -106,7 +108,9 @@ export function scoreSvgMarkup(options) {
     + '" xmlns="http://www.w3.org/2000/svg">'
     + '<rect x="0" y="0" width="760" height="400" fill="transparent" />'
     + staffLines
-    + '<text x="150" y="252" class="score-clef" aria-hidden="true">' + key + "</text>"
+    + '<text x="150" y="' + clefAnchorY + '" dominant-baseline="central"'
+    + ' data-clef-anchor-step="' + clefAnchorStep + '" class="score-clef" aria-hidden="true">'
+    + key + "</text>"
     + '<rect x="' + GEOMETRY.clickMinX + '" y="' + hitTop + '" width="'
     + (GEOMETRY.clickMaxX - GEOMETRY.clickMinX) + '" height="' + (hitBottom - hitTop)
     + '" class="score-hit-zone" data-score-hit aria-hidden="true" />'

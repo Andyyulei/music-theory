@@ -129,6 +129,9 @@ function noteNameForStep(clef, step) {
 
 function renderScorePanel(view) {
   const question = view.question;
+  const touchPointer = typeof window.matchMedia === "function"
+    && (window.matchMedia("(pointer: coarse)").matches
+      || window.matchMedia("(max-width: 680px)").matches);
   const svg = scoreSvgMarkup({
     clef: question.clef,
     phase: view.phase,
@@ -147,7 +150,9 @@ function renderScorePanel(view) {
       ? "对照谱面位置与完整音名。"
       : question.direction === "staff-to-name"
         ? "看谱面，判断线间位置与八度。"
-        : "移动鼠标预览，再单击固定音位。")
+        : touchPointer
+          ? "点按谱面选择或修改音位。"
+          : "移动鼠标预览，再单击固定音位。")
     + "</p></section>";
 }
 

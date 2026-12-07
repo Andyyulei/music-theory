@@ -188,6 +188,21 @@ test("the same stave transform handles all positions, resize, bounds, and upward
   assert.equal(snapStaffPoint(0, 0, { left: 0, top: 0, width: 0, height: 400 }), null);
 });
 
+test("clef glyphs anchor to the defining staff line in the shared SVG coordinate system", () => {
+  const common = {
+    phase: "answering",
+    direction: "name-to-staff",
+    target: null,
+    selected: null,
+    feedback: null,
+    previewStep: null,
+  };
+  const treble = scoreSvgMarkup({ ...common, clef: "treble" });
+  const bass = scoreSvgMarkup({ ...common, clef: "bass" });
+  assert.match(treble, /<text x="150" y="236" dominant-baseline="central" data-clef-anchor-step="2"/);
+  assert.match(bass, /<text x="150" y="188" dominant-baseline="central" data-clef-anchor-step="6"/);
+});
+
 test("session allows changing an answer before a single submit and manual next", () => {
   let now = 1000;
   const session = new PracticeSession({ notesByClef, rng: seededRandom(18), now: () => now });

@@ -552,11 +552,22 @@ button:focus-visible, a:focus-visible, input:focus-visible + .radio-dot {
   .session-body--stage .score-panel { min-height: 270px; padding: 13px; }
   .session-body--stage .score-paper { flex: none; }
   .session-body--stage .score-svg { max-height: none; }
+  .score-paper {
+    position: relative;
+    aspect-ratio: 760 / 560;
+    overflow: hidden;
+  }
+  .score-svg {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(1.4);
+    transform-origin: center;
+  }
   .session-body--stage .task-panel { padding: 19px; }
   .session-body--stage .task-content { display: block; }
   .session-body--stage .answer-choices { grid-template-columns: repeat(2, 1fr); margin-top: 17px; }
   .session-body--stage .task-status-slot { margin-top: 15px; }
-  .score-clef { font-size: 110px; }
   .answer-choice { min-height: 51px; }
   .timer-badge { min-width: unset; gap: 7px; }
   .timer-label { font-size: 9px; }
