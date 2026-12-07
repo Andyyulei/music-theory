@@ -224,7 +224,7 @@ test("session allows changing an answer before a single submit and manual next",
   assert.equal(session.view().selected, null);
 });
 
-test("an incorrect submission can retry the same item once and every submission counts", () => {
+test("a wrong answer automatically becomes the next question once and every submission counts", () => {
   const session = new PracticeSession({ notesByClef, rng: seededRandom(77), now: () => 1000 });
   session.start(300, clefsForScope("all"));
   const question = session.view().question;
@@ -239,7 +239,7 @@ test("an incorrect submission can retry the same item once and every submission 
     [0, 1],
   );
   assert.equal(session.view().retryAvailable, true);
-  assert.equal(session.retry(), true);
+  assert.equal(session.next(), true);
   assert.equal(session.view().phase, "answering");
   assert.equal(session.view().question, question);
   assert.equal(session.view().selected, null);
@@ -254,7 +254,6 @@ test("an incorrect submission can retry the same item once and every submission 
     [session.view().correctSubmissions, session.view().wrongSubmissions],
     [1, 1],
   );
-  assert.equal(session.retry(), false);
   assert.equal(session.next(), true);
   assert.notEqual(session.view().question, question);
   assert.deepEqual(
@@ -264,7 +263,7 @@ test("an incorrect submission can retry the same item once and every submission 
   assert.equal(session.view().retryUsed, false);
 });
 
-test("a second incorrect submission does not offer another retry", () => {
+test("after the automatic repeat, a second wrong answer advances to a new question", () => {
   const session = new PracticeSession({ notesByClef, rng: seededRandom(78), now: () => 1000 });
   session.start(300, clefsForScope("treble"));
   const question = session.view().question;
@@ -274,7 +273,9 @@ test("a second incorrect submission does not offer another retry", () => {
 
   session.choose(wrongNote);
   session.submit();
-  assert.equal(session.retry(), true);
+  assert.equal(session.next(), true);
+  assert.equal(session.view().question, question);
+  assert.equal(session.view().retryUsed, true);
   session.choose(wrongNote);
   session.submit();
   assert.deepEqual(
@@ -282,10 +283,12 @@ test("a second incorrect submission does not offer another retry", () => {
     [0, 2],
   );
   assert.equal(session.view().retryAvailable, false);
-  assert.equal(session.retry(), false);
+  assert.equal(session.next(), true);
+  assert.notEqual(session.view().question, question);
+  assert.equal(session.view().retryUsed, false);
 });
 
-test("time expiry during wrong feedback still permits its one retry before manual end", () => {
+test("time expiry during wrong feedback still repeats that question before manual end", () => {
   let now = 0;
   const session = new PracticeSession({ notesByClef, rng: seededRandom(79), now: () => now });
   session.start(2, clefsForScope("bass"));
@@ -299,7 +302,9 @@ test("time expiry during wrong feedback still permits its one retry before manua
   now = 2000;
   assert.equal(session.view().expired, true);
   assert.equal(session.view().retryAvailable, true);
-  assert.equal(session.retry(), true);
+  assert.equal(session.next(), true);
+  assert.equal(session.view().question, question);
+  assert.equal(session.view().retryUsed, true);
   session.choose(question.note.note);
   session.submit();
   assert.equal(session.view().phase, "feedback");

@@ -360,20 +360,17 @@ export class PracticeSession {
     return true;
   }
 
-  retry() {
-    this.refresh();
-    if (this.phase !== "feedback" || !this.retryAvailable || this.feedback.correct) return false;
-    this.retryAvailable = false;
-    this.retryUsed = true;
-    this.feedback = null;
-    this.selected = null;
-    this.phase = "answering";
-    return true;
-  }
-
   next() {
     this.refresh();
     if (this.phase !== "feedback") return false;
+    if (this.retryAvailable) {
+      this.retryAvailable = false;
+      this.retryUsed = true;
+      this.feedback = null;
+      this.selected = null;
+      this.phase = "answering";
+      return true;
+    }
     if (this.expired) {
       this.phase = "ended";
       return true;

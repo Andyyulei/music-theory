@@ -27,7 +27,6 @@ let loadError = null;
 let previewStep = null;
 const enterGate = createEnterGate();
 let primaryClickLockedUntil = 0;
-let retryActivated = false;
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, function (character) {
@@ -169,14 +168,16 @@ function renderTaskPanel(view) {
   const directionTitle = DIRECTION_LABELS[question.direction];
   const expiredHint = view.expired
     ? view.phase === "feedback"
-      ? "时间已到。可重做这题一次，或看完反馈后手动结束。"
-      : "时间已到。完成当前题（含可重做的尝试）并看完反馈后手动结束。"
+      ? view.retryAvailable
+        ? "时间已到。下一题会自动重现刚答错的音；完成这次作答并看完反馈后手动结束。"
+        : "时间已到。看完反馈后，按 Enter 或点击下方按钮手动结束。"
+      : "时间已到。完成当前题并看完反馈后手动结束。"
     : view.phase === "feedback"
       ? view.retryAvailable
-        ? "可以重做这题一次，或继续下一题。"
+        ? "下一题会自动重现刚才答错的音；重做一次后继续随机出题。"
         : "再次按 Enter 或点下方按钮继续。"
       : view.retryUsed
-        ? "同一题已重做；这次提交也计入答对或答错次数。"
+        ? "刚才答错的音已自动重现；这次提交仍计入本轮次数。"
         : "可以先选择，再修改；确认后按 Enter 或点击提交。";
   let task;
   if (question.direction === "staff-to-name") {
@@ -199,30 +200,23 @@ function renderTaskPanel(view) {
           + "</span></button>";
       }).join("") + "</div>";
   } else {
-    response = '<div class="point-instructions"><span class="point-icon" aria-hidden="true">⌖</span>'
-      + '<div><strong>单击谱面放置音符</strong><p>淡色预览会吸附到最近的线或间。</p></div></div>';
+    response = view.phase === "feedback" ? ""
+      : '<div class="point-instructions"><span class="point-icon" aria-hidden="true">⌖</span>'
+        + '<div><strong>单击谱面放置音符</strong><p>淡色预览会吸附到最近的线或间。</p></div></div>';
   }
 
   const notice = '<p class="action-hint" role="status" aria-live="polite">'
     + expiredHint + "</p>";
-  let action;
-  if (view.phase === "answering") {
-    action = '<button class="button button-primary submit-button" type="button"'
-      + (view.selected ? "" : " disabled")
-      + ' data-action="submit" data-primary>提交答案</button>';
-  } else {
-    action = '<div class="feedback-actions">'
-      + (view.retryAvailable
-        ? '<button class="button button-secondary retry-button" type="button" data-action="retry-question">再做一次</button>'
-        : "")
-      + '<button class="button button-primary next-button" type="button" data-action="next" data-primary>'
-      + (view.expired ? "结束练习" : "下一题") + "</button></div>";
-  }
+  const answering = view.phase === "answering";
+  const action = '<button class="button button-primary question-action" type="button"'
+    + (answering && !view.selected ? " disabled" : "")
+    + ' data-action="' + (answering ? "submit" : "next") + '" data-primary>'
+    + (answering ? "提交答案" : view.expired && !view.retryAvailable ? "结束练习" : "下一题")
+    + "</button>";
   return '<section class="task-panel" aria-label="答题与反馈">'
-    + '<div class="task-content">' + task + response
+    + '<div class="task-content task-content--' + question.direction + '">' + task + response
     + (view.phase === "feedback" ? feedbackMarkup(view) : "")
-    + '<div class="task-actions">' + (view.phase === "answering" ? notice : "")
-    + action + "</div></div></section>";
+    + '<div class="task-actions">' + notice + action + "</div></div></section>";
 }
 
 function renderToolbar(view) {
@@ -314,7 +308,6 @@ function stopTimer() {
 
 function beginSession(durationSeconds) {
   primaryClickLockedUntil = 0;
-  retryActivated = false;
   const selectedScope = app.querySelector('input[name="scope"]:checked');
   const enabledClefs = clefsForScope(selectedScope ? selectedScope.value : "all");
   stopTimer();
@@ -351,18 +344,19 @@ function returnToSettings() {
   renderedExpired = false;
   previewStep = null;
   primaryClickLockedUntil = 0;
-  retryActivated = false;
   renderSettings();
 }
 
 function clickPrimary(action, event) {
   const now = performance.now();
   if (event.detail > 1) return false;
-  if (now < primaryClickLockedUntil && !retryActivated) return false;
-  retryActivated = false;
+  if (now < primaryClickLockedUntil) return false;
   primaryClickLockedUntil = now + 700;
   if (action === "submit") session.submit();
-  if (action === "next") session.next();
+  if (action === "next") {
+    session.next();
+    if (session.view().phase === "answering") primaryClickLockedUntil = 0;
+  }
   if (session.view().phase === "ended") stopTimer();
   renderLive();
   return true;
@@ -387,13 +381,6 @@ function installEvents() {
     } else if (target.matches("[data-action='back']")) {
       event.preventDefault();
       returnToSettings();
-    } else if (target.matches("[data-action='retry-question']")) {
-      if (event.detail > 1) return;
-      if (session && session.retry()) {
-        retryActivated = true;
-        previewStep = null;
-        renderLive();
-      }
     } else if (target.matches("[data-duration]")) {
       beginSession(Number(target.dataset.duration));
     } else if (target.matches("[data-answer]")) {
@@ -414,12 +401,10 @@ function installEvents() {
     event.preventDefault();
     if (!enterGate.keydown(event)) return;
     if (view.phase === "answering") {
-      retryActivated = false;
       primaryClickLockedUntil = 0;
       session.submit();
       renderLive();
     } else if (view.phase === "feedback") {
-      retryActivated = false;
       primaryClickLockedUntil = 0;
       session.next();
       if (session.view().phase === "ended") stopTimer();
