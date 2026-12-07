@@ -163,22 +163,33 @@ function feedbackMarkup(view) {
     + escapeHtml(detail) + "</p></div></div>";
 }
 
+function feedbackHint(view) {
+  if (view.expired) {
+    return view.retryAvailable
+      ? "时间已到。按 Enter 或点击下方按钮重做本题一次。"
+      : "时间已到。看完反馈后按 Enter 或点击按钮结束。";
+  }
+  return view.retryAvailable
+    ? "下一步会重做这道错题一次；之后继续随机出题。"
+    : "按 Enter 或点击下方按钮继续。";
+}
+
+function pointInstructionsMarkup(view) {
+  const title = view.expired
+    ? "时间已到：完成当前题后结束练习"
+    : view.retryUsed
+      ? "这道错题正在重做"
+      : "单击谱面放置音符";
+  const detail = view.expired
+    ? "选好谱面位置后提交并看完反馈；不会再抽新题。"
+    : "淡色预览会吸附到最近的线或间。选好后按 Enter 或点击下方按钮提交。";
+  return '<div class="point-instructions"><span class="point-icon" aria-hidden="true">⌖</span>'
+    + '<div><strong>' + title + '</strong><p>' + detail + "</p></div></div>";
+}
+
 function renderTaskPanel(view) {
   const question = view.question;
   const directionTitle = DIRECTION_LABELS[question.direction];
-  const expiredHint = view.expired
-    ? view.phase === "feedback"
-      ? view.retryAvailable
-        ? "时间已到。下一题会自动重现刚答错的音；完成这次作答并看完反馈后手动结束。"
-        : "时间已到。看完反馈后，按 Enter 或点击下方按钮手动结束。"
-      : "时间已到。完成当前题并看完反馈后手动结束。"
-    : view.phase === "feedback"
-      ? view.retryAvailable
-        ? "下一题会自动重现刚才答错的音；重做一次后继续随机出题。"
-        : "再次按 Enter 或点下方按钮继续。"
-      : view.retryUsed
-        ? "刚才答错的音已自动重现；这次提交仍计入本轮次数。"
-        : "可以先选择，再修改；确认后按 Enter 或点击提交。";
   let task;
   if (question.direction === "staff-to-name") {
     task = '<div class="question-prompt"><p class="eyebrow">' + directionTitle + "</p>"
@@ -200,13 +211,24 @@ function renderTaskPanel(view) {
           + "</span></button>";
       }).join("") + "</div>";
   } else {
-    response = view.phase === "feedback" ? ""
-      : '<div class="point-instructions"><span class="point-icon" aria-hidden="true">⌖</span>'
-        + '<div><strong>单击谱面放置音符</strong><p>淡色预览会吸附到最近的线或间。</p></div></div>';
+    response = "";
   }
 
-  const notice = '<p class="action-hint" role="status" aria-live="polite">'
-    + expiredHint + "</p>";
+  let status;
+  if (view.phase === "feedback") {
+    status = feedbackMarkup(view)
+      + '<p class="action-hint" role="status" aria-live="polite">' + feedbackHint(view) + "</p>";
+  } else if (question.direction === "name-to-staff") {
+    status = pointInstructionsMarkup(view);
+  } else {
+    const answerHint = view.expired
+      ? "时间已到。完成当前题并看完反馈后手动结束。"
+      : view.retryUsed
+        ? "这道错题正在重做；本次提交仍会计入答题次数。"
+        : "可以先选择，再修改；按 Enter 或点击提交。";
+    status = '<p class="action-hint" role="status" aria-live="polite">'
+      + answerHint + "</p>";
+  }
   const answering = view.phase === "answering";
   const action = '<button class="button button-primary question-action" type="button"'
     + (answering && !view.selected ? " disabled" : "")
@@ -215,8 +237,8 @@ function renderTaskPanel(view) {
     + "</button>";
   return '<section class="task-panel" aria-label="答题与反馈">'
     + '<div class="task-content task-content--' + question.direction + '">' + task + response
-    + (view.phase === "feedback" ? feedbackMarkup(view) : "")
-    + '<div class="task-actions">' + notice + action + "</div></div></section>";
+    + '<div class="task-status-slot" aria-label="作答提示与结果">' + status + "</div>"
+    + '<div class="task-actions">' + action + "</div></div></section>";
 }
 
 function renderToolbar(view) {

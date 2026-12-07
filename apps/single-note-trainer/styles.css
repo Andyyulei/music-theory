@@ -371,7 +371,7 @@ button:focus-visible, a:focus-visible, input:focus-visible + .radio-dot {
 .point-icon { color: var(--green); font-size: 23px; }
 .point-instructions strong { font-size: 12px; }
 .point-instructions p { margin: 4px 0 0; color: var(--muted); font-size: 10px; }
-.action-hint { min-height: 34px; margin: 19px 0 9px; color: var(--muted); font-size: 10px; line-height: 1.7; }
+.action-hint { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.55; }
 .button {
   min-height: 43px;
   display: inline-flex;
@@ -391,8 +391,18 @@ button:focus-visible, a:focus-visible, input:focus-visible + .radio-dot {
 .button-primary:disabled { border-color: #d3d7cd; background: #e3e5dd; color: #989f95; cursor: not-allowed; }
 .button-secondary { border-color: var(--line-strong); background: var(--card); color: var(--green-dark); }
 .button-secondary:hover { border-color: var(--green); background: var(--pale-green); }
-.task-actions { width: 100%; display: grid; gap: 8px; margin-top: 8px; }
-.task-actions .action-hint { min-height: 34px; margin: 0; }
+.task-status-slot {
+  height: 108px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 10px;
+}
+.task-status-slot .point-instructions { margin: 0; }
+.task-status-slot .feedback { margin: 0; padding: 10px 12px; }
+.task-status-slot .feedback p { margin-top: 2px; }
+.task-actions { width: 100%; display: grid; gap: 0; margin-top: 0; }
 .task-actions .question-action { width: 100%; min-height: 56px; font-size: 14px; }
 .feedback {
   display: flex;
@@ -433,8 +443,8 @@ button:focus-visible, a:focus-visible, input:focus-visible + .radio-dot {
 .session-body--card .task-panel { padding: 25px 31px 24px; }
 .session-body--card .answer-choices { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .session-body--card .answer-choice { min-height: 52px; }
-.session-body--card .task-actions { display: grid; gap: 8px; }
-.session-body--card .action-hint { margin: 10px 0 0; }
+.session-body--card .task-status-slot { height: 100px; margin-top: 10px; }
+.session-body--card .task-actions { display: grid; gap: 0; }
 
 .session-body--workbench {
   display: grid;
@@ -445,7 +455,7 @@ button:focus-visible, a:focus-visible, input:focus-visible + .radio-dot {
 .session-body--workbench .score-panel { padding: 22px 21px 16px; }
 .session-body--workbench .task-panel { display: flex; flex-direction: column; justify-content: center; }
 .session-body--workbench .answer-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.session-body--workbench .action-hint { margin-top: 24px; }
+.session-body--workbench .task-status-slot { height: 112px; margin-top: 24px; }
 
 .session-body--stage {
   width: min(1430px, calc(100% - 48px));
@@ -466,12 +476,9 @@ button:focus-visible, a:focus-visible, input:focus-visible + .radio-dot {
 .session-body--stage .task-content { display: grid; grid-template-columns: minmax(215px, .85fr) minmax(300px, 1.25fr); align-items: center; gap: 15px 26px; }
 .session-body--stage .question-prompt { grid-column: 1; }
 .session-body--stage .answer-choices { grid-column: 2; grid-template-columns: repeat(4, minmax(78px, 1fr)); margin: 0; }
-.session-body--stage .task-content--name-to-staff .feedback { grid-column: 2; grid-row: 1; }
 .session-body--stage .answer-choice { min-height: 47px; }
-.session-body--stage .point-instructions { grid-column: 2; margin: 0; }
+.session-body--stage .task-status-slot { grid-column: 1 / -1; height: 92px; margin: 0; }
 .session-body--stage .task-actions { grid-column: 1 / -1; margin: 0; }
-.session-body--stage .action-hint { min-height: 0; margin: 0 0 5px; }
-.session-body--stage .feedback { grid-column: 1 / -1; margin: 0; }
 
 @media (min-width: 681px) and (max-height: 760px) {
   .session-body--stage {
@@ -484,10 +491,8 @@ button:focus-visible, a:focus-visible, input:focus-visible + .radio-dot {
   .session-body--stage .question-prompt h1 { font-size: clamp(22px, 2.2vw, 27px); }
   .session-body--stage .answer-choices { gap: 6px; }
   .session-body--stage .answer-choice { min-height: 40px; }
-  .session-body--stage .feedback { padding: 8px 10px; }
-  .session-body--stage .feedback p { margin-top: 2px; }
-  .session-body--stage .task-actions { gap: 4px; }
-  .session-body--stage .task-actions .action-hint { min-height: 0; line-height: 1.45; }
+  .session-body--stage .task-status-slot { height: 84px; gap: 3px; }
+  .session-body--stage .task-status-slot .feedback { padding: 8px 10px; }
   .session-body--stage .task-actions .question-action { min-height: 46px; }
 }
 
@@ -538,7 +543,10 @@ button:focus-visible, a:focus-visible, input:focus-visible + .radio-dot {
   .session-body--card .score-panel, .session-body--workbench .score-panel { padding: 14px 13px 10px; }
   .session-body--card .task-panel, .session-body--workbench .task-panel { padding: 20px; }
   .session-body--card .answer-choices { grid-template-columns: repeat(2, 1fr); }
-  .session-body--card .task-actions { gap: 6px; }
+  .session-body--card .task-status-slot,
+  .session-body--workbench .task-status-slot,
+  .session-body--stage .task-status-slot { height: 132px; margin-top: 12px; }
+  .session-body--card .task-actions { gap: 0; }
   .session-body--workbench { gap: 9px; }
   .session-body--stage { min-height: 0; gap: 9px; }
   .session-body--stage .score-panel { min-height: 270px; padding: 13px; }
@@ -547,9 +555,7 @@ button:focus-visible, a:focus-visible, input:focus-visible + .radio-dot {
   .session-body--stage .task-panel { padding: 19px; }
   .session-body--stage .task-content { display: block; }
   .session-body--stage .answer-choices { grid-template-columns: repeat(2, 1fr); margin-top: 17px; }
-  .session-body--stage .point-instructions { margin-top: 15px; }
-  .session-body--stage .feedback { margin-top: 15px; }
-  .session-body--stage .task-actions { margin-top: 12px; }
+  .session-body--stage .task-status-slot { margin-top: 15px; }
   .score-clef { font-size: 110px; }
   .answer-choice { min-height: 51px; }
   .timer-badge { min-width: unset; gap: 7px; }
