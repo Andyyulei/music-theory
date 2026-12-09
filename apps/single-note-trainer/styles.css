@@ -603,6 +603,114 @@ button:focus-visible, a:focus-visible, input:focus-visible + .radio-dot {
   .end-stats { gap: 8px; }
   .end-stat { min-height: 78px; padding: 12px; }
 }
+@media (max-width: 1100px) and (max-height: 560px) and (orientation: landscape) {
+  .live-toolbar {
+    height: 46px;
+    min-height: 46px;
+    gap: 10px;
+    padding: 4px 14px;
+  }
+  .live-brand, .live-status { gap: 9px; }
+  .round-stats { gap: 8px; font-size: 10px; white-space: nowrap; }
+  .timer-badge { min-width: 0; gap: 6px; }
+  .timer-label { font-size: 10px; }
+  .timer-badge strong { min-width: 47px; font-size: 16px; }
+  .session-body, .session-body--stage {
+    width: calc(100% - 24px);
+    height: calc(100vh - 62px);
+    height: calc(100dvh - 62px);
+    min-height: 0;
+    max-width: none;
+    margin: 8px auto;
+  }
+  .session-body--card, .session-body--workbench, .session-body--stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+    gap: 10px;
+  }
+  .session-body--card .card-session-meta { display: none; }
+  .stage-score, .stage-task-dock { min-height: 0; height: 100%; }
+  .session-body--card .score-panel, .session-body--workbench .score-panel,
+  .session-body--stage .score-panel {
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 10px 11px 8px;
+  }
+  .score-heading { align-items: center; gap: 8px; }
+  .score-heading .eyebrow, .clef-name, .score-caption { display: none; }
+  .score-heading h2 { margin: 0; font-size: 14px; line-height: 1.3; }
+  .point-prompt--task { display: none; }
+  .point-prompt--score { display: block; margin: 2px 0 0; }
+  .point-prompt--score > p, .question-prompt .eyebrow { display: none; }
+  .point-prompt--score h1 { font-size: 20px; line-height: 1.2; }
+  .score-paper {
+    position: relative;
+    display: block;
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 0;
+    aspect-ratio: 760 / 380;
+    overflow: hidden;
+    margin: 5px auto 0;
+  }
+  .score-svg {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(1.1);
+    transform-origin: center;
+  }
+  .session-body--card .task-panel, .session-body--workbench .task-panel,
+  .session-body--stage .task-panel {
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    padding: 11px;
+  }
+  .task-content {
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .session-body--stage .task-content { display: flex; gap: 0; }
+  .question-prompt h1 { font-size: 22px; line-height: 1.2; }
+  .question-prompt > p:last-child { margin-top: 3px; font-size: 10px; line-height: 1.4; }
+  .session-body--card .answer-choices, .session-body--workbench .answer-choices,
+  .session-body--stage .answer-choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    margin: 8px 0 0;
+  }
+  .answer-choice { min-height: 48px; font-size: 17px; }
+  .session-body--stage .answer-choice { min-height: 48px; }
+  .session-body--card .task-status-slot,
+  .session-body--workbench .task-status-slot,
+  .session-body--stage .task-status-slot {
+    height: 72px;
+    flex: 0 0 72px;
+    margin: auto 0 4px;
+    gap: 3px;
+  }
+  .point-instructions { min-height: 62px; gap: 8px; margin: 0; padding: 7px 9px; }
+  .point-icon { font-size: 20px; }
+  .point-instructions strong { font-size: 11px; }
+  .point-instructions p { font-size: 9px; line-height: 1.35; }
+  .task-status-slot .feedback { align-items: center; gap: 8px; padding: 7px 9px; }
+  .task-status-slot .feedback-symbol { flex-basis: 22px; width: 22px; height: 22px; font-size: 12px; }
+  .task-status-slot .feedback strong { font-size: 11px; }
+  .task-status-slot .feedback p { margin-top: 2px; font-size: 10px; line-height: 1.35; }
+  .task-status-slot .action-hint { font-size: 10px; line-height: 1.35; }
+  .task-actions { flex: 0 0 auto; margin-top: 0; }
+  .task-actions .question-action { min-height: 48px; font-size: 14px; }
+  .session-body--stage .task-actions .question-action { min-height: 48px; font-size: 14px; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
