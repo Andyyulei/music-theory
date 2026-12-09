@@ -519,7 +519,8 @@ button:focus-visible, a:focus-visible, input:focus-visible + .radio-dot {
   .session-body--stage .task-content { grid-template-columns: minmax(180px, .7fr) minmax(265px, 1.2fr); gap: 12px; }
 }
 @media (max-width: 680px) {
-  .settings-header, .live-toolbar { min-height: 62px; padding: 13px 19px; }
+  .settings-header { min-height: 62px; padding: 13px 19px; }
+  .live-toolbar { min-height: 56px; padding: 8px 14px; }
   .settings-hero { padding: 43px 22px 32px; }
   .settings-hero h1 { font-size: 38px; }
   .setup-section { padding: 23px 20px; }
@@ -529,32 +530,44 @@ button:focus-visible, a:focus-visible, input:focus-visible + .radio-dot {
   .layout-choice { min-height: 69px; padding: 11px 14px; }
   .setup-controls { grid-template-columns: 1fr; gap: 27px; }
   .settings-footer { margin: 0 20px; padding: 15px 0 23px; }
-  .session-body, .session-body--stage { width: calc(100% - 28px); margin: 13px auto 26px; }
+  .session-body, .session-body--stage { width: calc(100% - 24px); margin: 8px auto 12px; }
   .session-body--card, .session-body--workbench, .session-body--stage {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto;
+    gap: 8px;
   }
-  .session-body--card .card-session-meta { margin-bottom: 1px; }
-  .session-body--card .score-panel, .session-body--workbench .score-panel { padding: 14px 13px 10px; }
-  .session-body--card .task-panel, .session-body--workbench .task-panel { padding: 20px; }
+  .session-body--card .card-session-meta { display: none; }
+  .session-body--card .score-panel, .session-body--workbench .score-panel,
+  .session-body--stage .score-panel { min-height: 0; padding: 10px 11px 8px; }
+  .score-heading { align-items: center; gap: 8px; }
+  .score-heading .eyebrow, .clef-name, .score-caption { display: none; }
+  .score-heading h2 { margin: 0; font-size: 14px; line-height: 1.3; }
+  .session-body--card .task-panel, .session-body--workbench .task-panel,
+  .session-body--stage .task-panel { padding: 11px; }
+  .task-panel .question-prompt .eyebrow { display: none; }
+  .task-panel .question-prompt h1 { font-size: 21px; line-height: 1.25; }
+  .task-panel .question-prompt > p:last-child { margin-top: 3px; font-size: 10px; line-height: 1.35; }
   .session-body--card .answer-choices { grid-template-columns: repeat(2, 1fr); }
+  .session-body--card .answer-choices, .session-body--workbench .answer-choices,
+  .session-body--stage .answer-choices { gap: 8px; margin-top: 8px; }
   .session-body--card .task-status-slot,
   .session-body--workbench .task-status-slot,
-  .session-body--stage .task-status-slot { height: 132px; margin-top: 12px; }
+  .session-body--stage .task-status-slot { height: 76px; margin-top: 6px; gap: 3px; }
   .session-body--card .task-actions { gap: 0; }
-  .session-body--workbench { gap: 9px; }
-  .session-body--stage { min-height: 0; gap: 9px; }
-  .session-body--stage .score-panel { min-height: 270px; padding: 13px; }
+  .session-body--workbench { gap: 8px; }
+  .session-body--stage { min-height: 0; }
+  .session-body--stage .score-panel { height: auto; }
   .session-body--stage .score-paper { flex: none; }
   .session-body--stage .score-svg { max-height: none; }
   .point-prompt--task { display: none; }
-  .point-prompt--score { display: block; margin-top: 12px; }
+  .point-prompt--score { display: block; margin-top: 4px; }
   .point-prompt--score > p { display: none; }
   .score-paper {
     position: relative;
-    aspect-ratio: 760 / 560;
+    aspect-ratio: 760 / 490;
     overflow: hidden;
+    margin-top: 5px;
   }
   .score-svg {
     position: absolute;
@@ -563,11 +576,18 @@ button:focus-visible, a:focus-visible, input:focus-visible + .radio-dot {
     transform: translate(-50%, -50%) scale(1.4);
     transform-origin: center;
   }
-  .session-body--stage .task-panel { padding: 19px; }
   .session-body--stage .task-content { display: block; }
-  .session-body--stage .answer-choices { grid-template-columns: repeat(2, 1fr); margin-top: 17px; }
-  .session-body--stage .task-status-slot { margin-top: 15px; }
-  .answer-choice { min-height: 51px; }
+  .answer-choice { min-height: 50px; }
+  .point-instructions { min-height: 63px; gap: 8px; margin: 0; padding: 8px 9px; }
+  .point-icon { font-size: 20px; }
+  .point-instructions strong { font-size: 11px; }
+  .point-instructions p { font-size: 9px; line-height: 1.35; }
+  .task-status-slot .feedback { align-items: center; gap: 8px; padding: 7px 9px; }
+  .task-status-slot .feedback-symbol { flex-basis: 22px; width: 22px; height: 22px; font-size: 12px; }
+  .task-status-slot .feedback strong { font-size: 11px; }
+  .task-status-slot .feedback p { margin-top: 2px; font-size: 10px; line-height: 1.35; }
+  .task-status-slot .action-hint { font-size: 9px; line-height: 1.35; }
+  .task-actions .question-action { min-height: 52px; font-size: 14px; }
   .timer-badge { min-width: unset; gap: 7px; }
   .timer-label { font-size: 9px; }
   .timer-badge strong { min-width: 49px; font-size: 14px; }
